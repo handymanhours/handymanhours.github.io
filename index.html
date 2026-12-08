@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Handyman Hours</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Baloo+2:wght@800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #06080d;
+    --bg2:       #0b101c;
+    --panel:     #0e1524;
+    --blue-deep: #16337e;
+    --blue-mid:  #2b56b8;
+    --blue-hi:   #5c8ae6;
+    --blue-ice:  #aac4f2;
+    --chrome-1:  #f4f7fc;
+    --chrome-2:  #9db4d8;
+    --chrome-3:  #5d7196;
+    --led-red:   #e0312e;
+    --tie-a:     #c7d8f2;
+    --tie-b:     #8fb0e0;
+    --line:      #1d2c4d;
+    --text:      #d7e0f0;
+    --dim:       #8794ad;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* faint scanlines over everything, very subtle */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(255,255,255,0.015) 0px,
+      rgba(255,255,255,0.015) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+    z-index: 999;
+  }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  /* ── gingham tie strip (divider) ─────────────────────── */
+  .tie-strip {
+    height: 14px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.28) 0 14px, transparent 14px 28px),
+      repeating-linear-gradient(0deg,  rgba(255,255,255,0.18) 0 7px,  transparent 7px 14px),
+      linear-gradient(180deg, var(--tie-b), var(--blue-mid));
+    border-top: 1px solid rgba(255,255,255,0.25);
+    border-bottom: 1px solid #000;
+  }
+
+  /* ── nav ─────────────────────────────────────────────── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(0,0,0,0.96); /* matches the hero's pure black */
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  /* MLG-style wordmark: heavy italic block chrome, built from scratch in CSS */
+  .logo {
+    font-family: 'Arial Black', 'Segoe UI', Arial, sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    font-size: 1.35rem;
+    letter-spacing: 1px;
+    text-decoration: none;
+    display: inline-block;
+    transform: skewX(-6deg);
+    background: linear-gradient(180deg, #ffffff 0%, #dbe6f4 38%, #7e93b8 49%, #33415e 52%, #93aacf 64%, #eaf2fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(1px 1px 0 #000) drop-shadow(2px 2px 0 #000) drop-shadow(3px 3px 8px rgba(43,86,184,0.5));
+    white-space: nowrap;
+    line-height: 1.25;
+    padding: 0 0.15em 3px; /* slant clip guard */
+  }
+  .logo .usa,
+  h1 .usa,
+  .foot-logo .usa {
+    background: linear-gradient(180deg, #ff6159 0%, #e0312e 44%, #ffffff 50%, #5c8ae6 56%, #16337e 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+  .nav-links { display: flex; gap: 26px; align-items: center; }
+  .nav-links a {
+    text-decoration: none;
+    font-family: 'Baloo 2', 'Arial Rounded MT Bold', 'Segoe UI', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    text-transform: lowercase;
+    position: relative;
+    z-index: 0;
+    background: linear-gradient(180deg, #d5e4ff 0%, #93b8f7 38%, #4a7de0 72%, #2f5cc0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 0 #0d1e45);
+    transition: filter .2s;
+  }
+  .nav-links a:hover { filter: drop-shadow(0 2px 0 #0d1e45) drop-shadow(0 0 10px rgba(92,138,230,0.85)) brightness(1.25); }
+  /* the CTA is a solid button - opt out of the text-clip bubble treatment */
+  .nav-cta {
+    border: 1px solid var(--blue-hi);
+    padding: 8px 18px !important;
+    border-radius: 3px;
+    background: linear-gradient(180deg, rgba(43,86,184,0.35), rgba(22,51,126,0.35)) !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    color: var(--blue-ice) !important;
+    -webkit-text-fill-color: var(--blue-ice);
+    filter: none;
+  }
+  .nav-cta::after { display: none; }
+  .nav-cta:hover {
+    background: var(--blue-mid) !important;
+    color: #fff !important;
+    -webkit-text-fill-color: #fff;
+    filter: none;
+  }
+
+  /* ── hero ────────────────────────────────────────────── */
+  /* pure black to match the mascot image background exactly */
+  header {
+    position: relative;
+    background: #000000;
+  }
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(300px, 46%) 1fr;
+    align-items: end;
+    gap: 40px;
+    max-width: 1380px;
+    margin: 0 auto;
+  }
+  .hero-text {
+    align-self: center;
+    padding: 70px 40px 70px 0;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(180deg, #e8edf5, #b9c6da);
+    color: #1a2233;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 2.5px;
+    padding: 6px 14px 6px 10px;
+    border-radius: 3px;
+    border: 1px solid #fff;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.6);
+    margin-bottom: 22px;
+    text-transform: uppercase;
+  }
+  .hero-badge .clip {
+    width: 9px; height: 9px;
+    border: 2px solid #5d7196;
+    border-radius: 50%;
+    background: #dfe6f2;
+  }
+  h1 {
+    font-family: 'Arial Black', 'Segoe UI', Arial, sans-serif;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: clamp(2.4rem, 5vw, 4.2rem);
+    line-height: 1.08;
+    padding-bottom: 0.12em; /* keep descenders inside the clipped gradient box */
+    letter-spacing: 1px;
+    margin: 0 0 10px;
+    display: inline-block;
+    background: linear-gradient(180deg, #ffffff 0%, #dbe6f4 38%, #7e93b8 49%, #33415e 52%, #93aacf 64%, #eaf2fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(2px 2px 0 #000) drop-shadow(4px 4px 0 #000) drop-shadow(6px 6px 16px rgba(43,86,184,0.5));
+  }
+  /* ── custom bubble lettering, built from scratch ──────
+     3 layers: dark underside (depth) → glossy gradient body → white shine cap.
+     Solid glyphs, no cutout holes. */
+  .hero-sub {
+    font-family: 'Baloo 2', 'Arial Rounded MT Bold', 'Segoe UI', sans-serif;
+    font-weight: 800;
+    font-style: normal;
+    font-size: 1.35rem;
+    letter-spacing: 1px;
+    line-height: 1.4;
+    padding-bottom: 5px;
+    position: relative;
+    z-index: 0;
+    background: linear-gradient(180deg, #d5e4ff 0%, #93b8f7 38%, #4a7de0 72%, #2f5cc0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 3px 0 #0d1e45) drop-shadow(0 6px 12px rgba(43,86,184,0.45));
+    margin-bottom: 18px;
+  }
+  /* shine cap: white gloss swept across the top of each letter */
+  .hero-sub::after,
+  .nav-links a::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    padding: inherit;
+    background: linear-gradient(180deg, rgba(255,255,255,0.95) 4%, rgba(255,255,255,0.30) 34%, rgba(255,255,255,0) 52%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .hero p.lede {
+    color: var(--dim);
+    max-width: 480px;
+    margin-bottom: 30px;
+    font-size: 0.98rem;
+  }
+  .btn-row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 34px; }
+  .btn {
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.82rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    border-radius: 3px;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary {
+    color: #fff;
+    background: linear-gradient(180deg, var(--blue-hi), var(--blue-deep));
+    border: 1px solid var(--blue-hi);
+    box-shadow: 0 6px 20px rgba(43,86,184,0.45), inset 0 1px 0 rgba(255,255,255,0.35);
+  }
+  .btn-ghost {
+    color: var(--blue-ice);
+    border: 1px solid var(--line);
+    background: rgba(14,21,36,0.6);
+  }
+  .btn-ghost:hover { border-color: var(--blue-hi); }
+  .trust-row { display: flex; gap: 22px; flex-wrap: wrap; }
+  .trust {
+    display: flex; align-items: center; gap: 8px;
+    color: var(--dim); font-size: 0.72rem; letter-spacing: 1.5px; text-transform: uppercase;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+  }
+  .led {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--led-red);
+    box-shadow: 0 0 8px rgba(224,49,46,0.9);
+    animation: blink 2.4s infinite;
+  }
+  .led.g { background: #35d07f; box-shadow: 0 0 8px rgba(53,208,127,0.9); animation-delay: .8s; }
+  .led.b { background: var(--blue-hi); box-shadow: 0 0 8px rgba(92,138,230,0.9); animation-delay: 1.6s; }
+  @keyframes blink { 0%, 92% { opacity: 1; } 96% { opacity: 0.25; } 100% { opacity: 1; } }
+
+  /* Barry: far left, feet planted on the bar below */
+  .hero-art {
+    align-self: end;
+    padding-top: 30px;
+  }
+  .hero-art img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0;
+  }
+
+  /* ── ticker ──────────────────────────────────────────── */
+  .ticker {
+    background: #04050a;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 10px 0;
+  }
+  .ticker-track {
+    display: inline-block;
+    animation: scroll 30s linear infinite;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--blue-ice);
+  }
+  .ticker-track b { color: var(--led-red); margin: 0 14px 0 34px; }
+  @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ── sections ────────────────────────────────────────── */
+  section { padding: 84px 0; scroll-margin-top: 64px; /* land below the sticky nav */ }
+  .sec-label {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--led-red);
+    margin-bottom: 10px;
+  }
+  h2 {
+    font-family: 'Arial Black', 'Segoe UI', Arial, sans-serif;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+    letter-spacing: 1px;
+    line-height: 1.15;
+    padding-bottom: 0.1em;
+    margin-bottom: 14px;
+    display: inline-block;
+    background: linear-gradient(180deg, #ffffff 0%, #dbe6f4 38%, #7e93b8 49%, #33415e 52%, #93aacf 64%, #eaf2fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(1px 1px 0 #000) drop-shadow(2px 2px 0 #000);
+  }
+  .sec-intro { color: var(--dim); max-width: 620px; margin-bottom: 46px; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .card {
+    background: linear-gradient(180deg, var(--panel), var(--bg2));
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--blue-mid);
+    border-radius: 4px;
+    padding: 30px 26px;
+    position: relative;
+    transition: transform .2s, border-color .2s;
+  }
+  .card:hover { transform: translateY(-4px); border-color: var(--blue-hi); }
+  .card .num {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    color: var(--blue-hi);
+    margin-bottom: 14px;
+  }
+  .card h3 { color: #fff; font-size: 1.08rem; letter-spacing: 0.5px; margin-bottom: 10px; }
+  .card p { color: var(--dim); font-size: 0.9rem; }
+
+  /* ── stats band ──────────────────────────────────────── */
+  .stats-band {
+    padding: 60px 0;
+    background:
+      radial-gradient(ellipse 70% 100% at 50% 0%, rgba(43,86,184,0.18), transparent 70%),
+      var(--bg2);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    text-align: center;
+  }
+  .stat .big {
+    font-family: 'Arial Black', 'Segoe UI', Arial, sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 2.5rem;
+    letter-spacing: 1px;
+    line-height: 1.2;
+    padding: 0 0.18em 4px; /* slant clip guard (the 0 in 50) */
+    display: inline-block;
+    transform: skewX(-6deg);
+    background: linear-gradient(180deg, #ffffff 0%, #dbe6f4 38%, #7e93b8 49%, #33415e 52%, #93aacf 64%, #eaf2fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(2px 2px 0 #000);
+  }
+  .stat .small {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-top: 6px;
+  }
+
+  /* ── process ─────────────────────────────────────────── */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; counter-reset: step; }
+  .step {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 30px 26px;
+    background: var(--panel);
+    position: relative;
+  }
+  .step::before {
+    counter-increment: step;
+    content: '0' counter(step);
+    position: absolute;
+    top: -16px;
+    left: 20px;
+    font-family: 'Space Grotesk', 'Arial Black', sans-serif; font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    color: #fff;
+    background: linear-gradient(180deg, var(--blue-hi), var(--blue-deep));
+    border: 1px solid var(--blue-hi);
+    padding: 4px 12px;
+    border-radius: 3px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+  .step h3 { color: #fff; font-size: 1.08rem; letter-spacing: 0.5px; margin: 8px 0 10px; } /* match .card h3 */
+  .step p { color: var(--dim); font-size: 0.9rem; }
+
+  /* ── quote form ──────────────────────────────────────── */
+  .quote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: start; }
+  .quote-copy .hero-sub { margin-top: 10px; }
+  form {
+    background: linear-gradient(180deg, var(--panel), var(--bg2));
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--led-red);
+    border-radius: 4px;
+    padding: 34px 30px;
+  }
+  form label {
+    display: block;
+    font-weight: 700; /* match every other small label on the page */
+    font-size: 0.7rem;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin: 18px 0 6px;
+  }
+  form label:first-child { margin-top: 0; }
+  form input, form select, form textarea {
+    width: 100%;
+    background: #060910;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    color: var(--text);
+    padding: 12px 14px;
+    font-size: 0.92rem;
+    font-family: inherit;
+  }
+  form input:focus, form select:focus, form textarea:focus {
+    outline: none;
+    border-color: var(--blue-hi);
+    box-shadow: 0 0 0 3px rgba(92,138,230,0.15);
+  }
+  form button {
+    margin-top: 26px;
+    width: 100%;
+    cursor: pointer;
+    font-family: inherit;
+    color: #fff;
+    background: linear-gradient(180deg, var(--blue-hi), var(--blue-deep));
+    border: 1px solid var(--blue-hi);
+    box-shadow: 0 6px 20px rgba(43,86,184,0.45), inset 0 1px 0 rgba(255,255,255,0.35);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 15px;
+    border-radius: 3px;
+    transition: transform .15s;
+  }
+  form button:hover { transform: translateY(-2px); }
+
+  /* ── testimonials ────────────────────────────────────── */
+  .quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 32px; }
+  .tq {
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--blue-mid);
+    border-radius: 4px;
+    background: var(--panel);
+    padding: 30px 26px; /* match .card and .step */
+  }
+  .tq p { color: var(--text); font-size: 0.92rem; font-style: italic; margin-bottom: 16px; }
+  .tq .who { color: var(--blue-hi); font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; font-family: 'Space Grotesk', sans-serif; font-weight: 700; }
+
+  /* ── footer ──────────────────────────────────────────── */
+  footer {
+    background: #04050a;
+    border-top: 1px solid var(--line);
+    padding: 56px 0 30px;
+  }
+  .foot-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 36px; margin-bottom: 40px; }
+  .foot-grid h4 {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--blue-ice);
+    margin-bottom: 14px;
+  }
+  .foot-grid a, .foot-grid p { color: var(--dim); font-size: 0.85rem; text-decoration: none; display: block; margin-bottom: 8px; }
+  .foot-grid a:hover { color: var(--blue-ice); }
+  .foot-logo {
+    font-family: 'Arial Black', 'Segoe UI', Arial, sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    font-size: 1.25rem;
+    letter-spacing: 1px;
+    transform: skewX(-6deg);
+    background: linear-gradient(180deg, #ffffff 0%, #dbe6f4 38%, #7e93b8 49%, #33415e 52%, #93aacf 64%, #eaf2fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(1px 1px 0 #000) drop-shadow(2px 2px 0 #000);
+    margin-bottom: 12px;
+    display: inline-block;
+    line-height: 1.25;
+    padding: 0 0.15em 3px; /* slant clip guard */
+    margin-left: -0.15em;
+  }
+  .fine {
+    border-top: 1px solid var(--line);
+    padding-top: 22px;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    color: #55617a;
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+  }
+
+  .logo { position: relative; z-index: 0; padding-left: 46px; }
+  .logo-flag {
+    position: absolute; left: 0; top: 44%; transform: translateY(-50%);
+    width: 38px; height: auto; z-index: -1; border-radius: 3px;
+  }
+  .step p a { color: var(--blue-ice); text-decoration: underline dotted; }
+
+  /* ── responsive ──────────────────────────────────────── */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; text-align: center; gap: 0; }
+    .hero-text { padding: 30px 24px 60px; }
+    .hero p.lede { margin: 0 auto 30px; }
+    .btn-row, .trust-row { justify-content: center; }
+    .hero-art { max-width: 420px; margin: 0 auto; padding-top: 20px; }
+    .cards, .quotes { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; gap: 34px; } /* room for the numbered chips between stacked cards */
+    .stats { grid-template-columns: repeat(2, 1fr); row-gap: 36px; }
+    .quote-grid { grid-template-columns: 1fr; }
+    .foot-grid { grid-template-columns: 1fr 1fr; }
+    .nav-links a:not(.nav-cta) { display: none; }
+  }
+</style>
+  <link rel="icon" type="image/svg+xml" href="tn-flag.svg">
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="#top"><img class="logo-flag" src="tn-flag.svg" alt="">handyman<span class="usa">HOURS</span></a>
+    <div class="nav-links">
+      <a href="#services" data-text="Services">Services</a>
+      <a href="#process" data-text="How It Works">How It Works</a>
+      <a href="#about" data-text="Why Join">Why Join</a>
+      <a href="join.html" class="nav-cta" data-text="Join Now">Join Now</a>
+    </div>
+  </div>
+</nav>
+
+<header id="top">
+    <div class="hero">
+      <div class="hero-art">
+        <img src="barrymascot.png" alt="The Handyman Hours robot mascot, wearing his lucky tie">
+      </div>
+      <div class="hero-text">
+        <div class="hero-badge"><span class="clip"></span> NEIGHBORHOOD MEMBERSHIP &middot; TENNESSEE</div>
+        <h1>handyman<span class="usa">HOURS</span></h1>
+        <div class="hero-sub" data-text="All the perks of an HOA. None of the bossing around.">All the perks of an HOA. None of the bossing around.</div>
+        <p class="lede">
+          Handyman Hours is a neighborhood membership for Tennessee homes.
+          For $6 a month, members bank 240 minutes of handyman labor
+          per term, for the checks, fixes, and big jobs every home needs.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="join.html">Become A Member</a>
+          <a class="btn btn-ghost" href="#services">See What You Get</a>
+        </div>
+        <div class="trust-row">
+          <div class="trust"><span class="led g"></span> Neighbor-Run &amp; Local</div>
+          <div class="trust"><span class="led b"></span> $6 A Month, Flat</div>
+          <div class="trust"><span class="led"></span> 240 Minutes A Term</div>
+        </div>
+      </div>
+    </div>
+</header>
+
+<div class="tie-strip"></div>
+
+<div class="ticker">
+  <div class="ticker-track">
+    <b>&#9679;</b> NOW ENROLLING: TENNESSEE NEIGHBORHOODS &middot; $6 A MONTH <b>&#9679;</b> 240 HANDYMAN MINUTES PER TERM <b>&#9679;</b> ROOF &amp; GUTTER CHECKS &middot; SMALL REPAIRS <b>&#9679;</b> VETTED PROS FOR BIG JOBS <b>&#9679;</b> NO HOA RULES, EVER
+    <b>&#9679;</b> NOW ENROLLING: TENNESSEE NEIGHBORHOODS &middot; $6 A MONTH <b>&#9679;</b> 240 HANDYMAN MINUTES PER TERM <b>&#9679;</b> ROOF &amp; GUTTER CHECKS &middot; SMALL REPAIRS <b>&#9679;</b> VETTED PROS FOR BIG JOBS <b>&#9679;</b> NO HOA RULES, EVER
+  </div>
+</div>
+
+<section id="services">
+  <div class="wrap">
+    <div class="sec-label">What You Get</div>
+    <h2>One Membership, Three Ways To Use It</h2>
+    <p class="sec-intro">Your minutes are yours to spend across a full 12-month term. Use them on the seasonal stuff, the nagging stuff, or spend one block on an on-site assessment for the big stuff with a vetted pro.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="num">USE-01</div>
+        <h3>Seasonal Roof &amp; Gutter Check</h3>
+        <p>A once-a-season look at your roof and gutters before small problems turn expensive. We check, clear, and flag anything that needs attention.</p>
+      </div>
+      <div class="card">
+        <div class="num">USE-02</div>
+        <h3>Half-Day Handyman Visit</h3>
+        <p>The honey-do list, handled. Drywall patches, caulking, sticky doors, wobbly railings, loose handles and hinges, one visit to knock out the small repairs you keep putting off.</p>
+      </div>
+      <div class="card">
+        <div class="num">USE-03</div>
+        <h3>Member Rates On The Big Jobs</h3>
+        <p>HVAC, painting, and bigger projects are more than a handyman visit. Use one block of minutes for an on-site assessment and an introduction to a pro we have already vetted. The big job itself is a separate agreement between you and that pro, at a price set in writing, with any member discount the pro offers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="tie-strip"></div>
+
+<section class="stats-band" id="about">
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><div class="big">$6</div><div class="small">A Month, Flat</div></div>
+      <div class="stat"><div class="big">240</div><div class="small">Minutes Per Term</div></div>
+      <div class="stat"><div class="big">12</div><div class="small">Month Term</div></div>
+      <div class="stat"><div class="big">0</div><div class="small">HOA Rules</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <div class="sec-label">How It Works</div>
+    <h2>Three Steps. Zero Runaround.</h2>
+    <p class="sec-intro">Joining takes minutes. Using your hours takes one form. That is how the neighborhood keeps it fair for everyone.</p>
+    <div class="steps">
+      <div class="step">
+        <h3>Join The Membership</h3>
+        <p>Sign up on the <a href="join.html">join page</a>. $6 a month across a 12-month term banks you 240 minutes of handyman labor, ready when your home needs them.</p>
+      </div>
+      <div class="step">
+        <h3>Get The Neighborhood's Okay</h3>
+        <p>Download the <a href="approval-form.pdf" download>approval form</a>, collect signatures from 10 neighbors, and mail it in. It is how the co-op confirms the work is wanted before a wrench ever turns.</p>
+      </div>
+      <div class="step">
+        <h3>Book Your Minutes</h3>
+        <p>Once your approval is in, reach out through the contact page and we schedule your check, your visit, or your pro at the member rate.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="tie-strip"></div>
+
+<section id="quote">
+  <div class="wrap">
+    <div class="quote-grid">
+      <div class="quote-copy">
+        <div class="sec-label">Get Started</div>
+        <h2>Join Handyman Hours</h2>
+        <p class="sec-intro" style="margin-bottom: 18px;">
+          Tell us where you live and what your home needs. We will reach out with membership details and your approval form.
+          No obligation, no spam, just neighbors.
+        </p>
+        <div class="hero-sub" data-text="&quot;Good neighbors, on call.&quot;">"Good neighbors, on call."</div>
+      </div>
+      <form action="https://formsubmit.co/onefeeddev@protonmail.com" method="POST">
+        <input type="hidden" name="_subject" value="Handyman Hours website inquiry">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_template" value="table">
+        <label for="f-name">Your Name</label>
+        <input id="f-name" name="name" type="text" placeholder="John Q. Public">
+        <label for="f-email">Email</label>
+        <input id="f-email" name="email" type="email" placeholder="you@example.com">
+        <label for="f-phone">Phone</label>
+        <input id="f-phone" name="phone" type="tel" placeholder="(555) 555-0100">
+        <label for="f-need">What Are You Interested In?</label>
+        <select id="f-need" name="interest">
+          <option>Membership, $6 A Month</option>
+          <option>Roof &amp; Gutter Check</option>
+          <option>Half-Day Handyman Visit</option>
+          <option>Member Rates On A Big Job</option>
+          <option>Something else</option>
+        </select>
+        <label for="f-notes">Details</label>
+        <textarea id="f-notes" name="message" rows="3" placeholder="Your street, and the fixes your home has been waiting on..."></textarea>
+        <button type="submit">Send It In &raquo;</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top: 0;">
+  <div class="wrap">
+    <div class="sec-label">Just Getting Started</div>
+    <h2>A New Program For Tennessee Neighborhoods</h2>
+    <div class="quotes">
+      <div class="tq">
+        <p>Handyman Hours is a brand-new membership program, now enrolling its first neighborhoods across Tennessee. No member stories yet, because the first members are signing up now.</p>
+        <div class="who">Now Enrolling</div>
+      </div>
+      <div class="tq">
+        <p>Members bank 240 minutes of handyman labor per 12-month term, for seasonal roof and gutter checks, a half-day visit for small repairs, and a vetted pro assessment for the big jobs.</p>
+        <div class="who">The Membership</div>
+      </div>
+      <div class="tq">
+        <p>Before any minutes are used, 10 neighbors sign off on the work and the form is mailed in and verified. The whole street knows the work is wanted before a wrench ever turns.</p>
+        <div class="who">The Approval Step</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="tie-strip"></div>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <span class="foot-logo">handyman<span class="usa">HOURS</span></span>
+        <p>A neighborhood handyman membership in Tennessee. HOA-style perks, without the HOA.</p>
+        <p>Handyman Hours is a prepaid labor membership, not insurance and not a home warranty.</p>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <a href="#about">Why Join</a>
+        <a href="#services">Services</a>
+        <a href="#process">How It Works</a>
+        <a href="approval-form.pdf" download>Member Approval Form (PDF)</a>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p>Reach us through the contact form on this page</p>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLScFK2Y8NZ0F5C0T2UM24UQ5HwUU02Sy5hDNgSVQfAqhComq5g/viewform" target="_blank" rel="noopener">Request Cancellation</a>
+        <p>Handyman Hours</p>
+        <p>General Delivery<br>Bean Station, TN 37708-9999</p>
+      </div>
+      <div>
+        <h4>Membership</h4>
+        <p>$6 / month</p>
+        <p>12-month term &middot; 240 minutes</p>
+        <p>Approval form by mail</p>
+      </div>
+    </div>
+    <div class="fine">
+      <span>&copy; 2026 Handyman Hours. All rights reserved.</span>
+      <span>Prepaid handyman labor membership &middot; Not insurance &middot; Not a home warranty</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
