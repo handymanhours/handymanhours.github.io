@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src https://docs.google.com; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://docs.google.com; worker-src 'self' blob:; base-uri 'self'">
 <meta name="referrer" content="no-referrer">
 <title>Join Handyman Hours</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -595,8 +595,12 @@
   #signForm button[type=submit] { margin-top: 10px; width: 100%; }
   .fine-note { color: var(--dim); font-size: .85rem; margin-top: 14px; line-height: 1.55; text-align: center; }
   .pdf-note { color: var(--dim); font-size: .88rem; line-height: 1.55; margin: 4px 0 10px; text-transform: none; letter-spacing: 0; font-weight: 400; }
-  .pdf-scroll { height: 420px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
-  .pdf-scroll iframe { width: 100%; height: 11600px; border: 0; display: block; }
+  .pdf-scroll { height: 420px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: #4a4a4a; padding: 12px 0; }
+  .pdf-page { position: relative; margin: 0 auto 14px; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.45); }
+  .pdf-page canvas { display: block; }
+  .pdf-field { position: absolute; background: rgba(255,255,96,.88); border: 1px solid #8a8a00; border-radius: 2px; font-size: 13px; padding: 1px 4px; color: #000; z-index: 3; box-sizing: border-box; }
+  .pdf-field:focus { outline: 2px solid var(--blue-ice); background: #ffffc8; }
+  .pdf-loading { color: #fff; text-align: center; padding: 30px 10px; text-transform: none; letter-spacing: 0; }
   .pdf-hint { color: var(--dim); font-size: .85rem; margin-top: 8px; text-transform: none; letter-spacing: 0; font-weight: 400; }
 </style>
   <link rel="icon" type="image/svg+xml" href="tn-flag.svg">
@@ -646,12 +650,13 @@
         <input id="sig-phone" type="tel" required autocomplete="tel">
         <label for="sig-addr">Service address (street, city, ZIP)</label>
         <input id="sig-addr" type="text" required autocomplete="street-address">
-        <label for="pdfScroll">The Membership Agreement</label>
-        <p class="pdf-note">Scroll through the full agreement below. The signature lines in the PDF are fillable: click a signature line, type your signature, then use the PDF viewer's download button to save your signed copy for your records.</p>
+        <label>The Membership Agreement</label>
+        <p class="pdf-note">Scroll through the full agreement below, one page at a time. The spots to sign are highlighted yellow: click one and type. Then download your signed copy for your records.</p>
         <div class="pdf-scroll" id="pdfScroll">
-          <iframe id="pdfFrame" src="membership-agreement.pdf#view=FitH" title="Membership Agreement"></iframe>
+          <div id="pdfPages"><p class="pdf-loading">Loading the agreement...</p></div>
         </div>
         <p class="pdf-hint" id="pdfHint">Scroll to the end of the agreement to continue.</p>
+        <p class="center-link"><button type="button" class="btn btn-ghost" id="dlSigned" disabled>Download Signed Copy (PDF)</button></p>
         <label class="check"><input type="checkbox" id="c4" required> I have downloaded and signed the document for my own personal keeping.</label>
         <label class="check"><input type="checkbox" id="c1" required> I agree to sign electronically and receive notices electronically.</label>
         <label class="check"><input type="checkbox" id="c2" required> I have read and agree to the Membership Agreement, including the $72 one-time payment, the 240 minutes, the approval step, and the no-refund rule.</label>
@@ -711,5 +716,8 @@ document.getElementById('signForm').addEventListener('submit', function (e) {
     </div>
   </div>
 </footer>
+<script src="pdf.min.js"></script>
+<script src="pdf-lib.min.js"></script>
+<script src="agreement.js"></script>
 </body>
 </html>
