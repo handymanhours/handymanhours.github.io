@@ -1,17 +1,15 @@
 (function () {
   var PW = 612, PH = 792;
+  var SHOW_PAGES = 8; // The Notice of Cancellation copies (pages 9-10) are only in the downloadable PDF.
   var FIELDS = [
+    { name: 'init_key_terms', page: 0, rect: [401.6, 512.6, 451.1, 529.1], ph: 'Initial' },
+    { name: 'init_s12_1', page: 7, rect: [52.1, 366.4, 101.6, 382.9], ph: 'Initial' },
+    { name: 'init_s12_2', page: 7, rect: [52.1, 389.6, 101.6, 405.4], ph: 'Initial' },
+    { name: 'init_s12_3', page: 7, rect: [52.1, 426.4, 101.6, 442.9], ph: 'Initial' },
+    { name: 'init_s12_4', page: 7, rect: [52.1, 463.1, 101.6, 479.6], ph: 'Initial' },
     { name: 'member_signature', page: 7, rect: [51.8, 548.2, 381.8, 570.2], ph: 'Sign here' },
     { name: 'member_print_name', page: 7, rect: [171.3, 571.2, 292.3, 586.9] },
-    { name: 'member_date', page: 7, rect: [335.0, 571.2, 426.0, 586.9] },
-    { name: 'cancel_p9_date', page: 8, rect: [65.3, 408.9, 265.3, 428.9] },
-    { name: 'cancel_p9_signature', page: 8, rect: [65.3, 440.9, 395.3, 462.9], ph: 'Sign here' },
-    { name: 'cancel_p9_print_name', page: 8, rect: [110.1, 482.7, 254.1, 498.4] },
-    { name: 'cancel_p9_service_address', page: 8, rect: [308.1, 482.7, 479.1, 498.4] },
-    { name: 'cancel_p10_date', page: 9, rect: [65.3, 408.9, 265.3, 428.9] },
-    { name: 'cancel_p10_signature', page: 9, rect: [65.3, 440.9, 395.3, 462.9], ph: 'Sign here' },
-    { name: 'cancel_p10_print_name', page: 9, rect: [110.1, 482.7, 254.1, 498.4] },
-    { name: 'cancel_p10_service_address', page: 9, rect: [308.1, 482.7, 479.1, 498.4] }
+    { name: 'member_date', page: 7, rect: [335.0, 571.2, 426.0, 586.9] }
   ];
   var container = document.getElementById('pdfPages');
   var scroller = document.getElementById('pdfScroll');
@@ -22,7 +20,8 @@
   pdfjsLib.getDocument('membership-agreement.pdf').promise.then(function (pdf) {
     container.innerHTML = '';
     var chain = Promise.resolve();
-    for (var p = 1; p <= pdf.numPages; p++) {
+    var last = Math.min(SHOW_PAGES, pdf.numPages);
+    for (var p = 1; p <= last; p++) {
       (function (pageNum) {
         chain = chain.then(function () {
           return pdf.getPage(pageNum).then(function (page) { renderPage(page, pageNum); });
