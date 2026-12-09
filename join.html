@@ -612,6 +612,7 @@ html,body{overflow-x:hidden}
 .zoom-label{color:var(--dim);font-size:.85rem}
 .zoom-btn{background:#101623;color:var(--text);border:1px solid #2a3348;border-radius:8px;padding:9px 14px;font-size:.9rem;cursor:pointer}
 .zoom-btn.on{background:var(--yellow);color:#111;border-color:var(--yellow);font-weight:700}
+.mobile-pdf-note{display:none;color:var(--dim);font-size:.95rem;line-height:1.5}
 @media (max-width: 860px){
   .wrap640{padding:0 12px}
   .card,.form-card{padding:20px 14px}
@@ -619,8 +620,10 @@ html,body{overflow-x:hidden}
   .check input{width:26px;height:26px;flex:0 0 26px}
   .check span{font-size:.98rem;line-height:1.45}
   input[type="text"],input[type="email"],input[type="tel"]{font-size:16px;padding:13px}
-  .btn-pay{min-height:54px;font-size:1.02rem}
-  .btn-ghost{min-height:50px}
+  .pdf-viewer-block{display:none !important}
+  .mobile-pdf-note{display:block}
+  .btn-pay{min-height:48px;font-size:1rem;padding:13px 20px}
+  .btn-ghost{min-height:0;padding:11px 18px;font-size:.92rem}
   .pdf-note{font-size:.95rem;line-height:1.5}
   h1{font-size:1.7rem}
 }
@@ -672,13 +675,14 @@ html,body{overflow-x:hidden}
         <label for="sig-addr">Service address (street, city, ZIP)</label>
         <input id="sig-addr" type="text" required autocomplete="street-address">
         <label>The Membership Agreement</label>
-        <p class="pdf-note">Scroll through the agreement below, one page at a time. The spots to sign and initial are highlighted yellow: click one and type. The Notice of Cancellation copies are in the downloadable PDF. Then download your signed copy for your records.</p>
-        <div class="zoom-row"><span class="zoom-label">Text size:</span><button type="button" id="zoomFit" class="zoom-btn">Fit page</button><button type="button" id="zoomBig" class="zoom-btn">Bigger text</button></div>
-      <div class="pdf-scroll" id="pdfScroll">
+        <p class="pdf-note pdf-viewer-block">Scroll through the agreement below, one page at a time. The spots to sign and initial are highlighted yellow: click one and type. The Notice of Cancellation copies are in the downloadable PDF. Then download your signed copy for your records.</p>
+        <div class="zoom-row pdf-viewer-block"><span class="zoom-label">Text size:</span><button type="button" id="zoomFit" class="zoom-btn">Fit page</button><button type="button" id="zoomBig" class="zoom-btn">Bigger text</button></div>
+      <div class="pdf-scroll pdf-viewer-block" id="pdfScroll">
           <div id="pdfPages"><p class="pdf-loading">Loading the agreement...</p></div>
         </div>
         <p class="pdf-hint" id="pdfHint">Scroll to the end of the agreement to continue.</p>
-        <p class="center-link"><button type="button" class="btn btn-ghost" id="dlSigned" disabled>Download Signed Copy (PDF)</button></p>
+        <p class="center-link"><button type="button" class="btn btn-ghost" id="dlSigned" disabled>Download Signed Copy (PDF)</button>
+        <p class="mobile-pdf-note">On a phone the agreement viewer is off. Download the agreement above, sign it, then tick the first box below and finish the form.</p></p>
         <label class="check"><input type="checkbox" id="c4" required> I have downloaded and signed the document for my own personal keeping.</label>
         <label class="check"><input type="checkbox" id="c1" required> I agree to sign electronically and receive notices electronically.</label>
         <label class="check"><input type="checkbox" id="c2" required> I have read and agree to the Membership Agreement, including the $72 one-time payment, the 240 minutes, the approval step, and the no-refund rule.</label>

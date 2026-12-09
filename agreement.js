@@ -15,6 +15,7 @@
   var scroller = document.getElementById('pdfScroll');
   var dlBtn = document.getElementById('dlSigned');
   if (!container || typeof pdfjsLib === 'undefined') return;
+  if (window.innerWidth < 860) return; // Phones use the downloadable PDF instead of the viewer.
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
 
   var pdfDoc = null;
