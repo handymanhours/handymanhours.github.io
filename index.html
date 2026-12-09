@@ -578,6 +578,26 @@
   }
 </style>
   <link rel="icon" type="image/svg+xml" href="tn-flag.svg">
+
+<style>
+/* Mobile layout: stack the desktop columns, stop sideways scroll, iOS-friendly forms. */
+html,body{overflow-x:hidden}
+img{max-width:100%}
+@media (max-width: 860px){
+  .wrap{padding:0 16px}
+  .hero{grid-template-columns:1fr;gap:22px}
+  .hero h1{font-size:2.05rem;line-height:1.12}
+  .hero-sub{font-size:1.08rem}
+  .hero-art img{max-height:250px;width:auto;margin:0 auto;display:block}
+  .cards,.steps,.quotes{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .quote-grid{grid-template-columns:1fr;gap:26px}
+  .foot-grid{grid-template-columns:1fr 1fr;gap:22px}
+  .nav-links{gap:12px;flex-wrap:wrap}
+  input,select,textarea{font-size:16px}
+}
+@media (max-width: 460px){ .foot-grid{grid-template-columns:1fr} }
+</style>
 </head>
 <body>
 

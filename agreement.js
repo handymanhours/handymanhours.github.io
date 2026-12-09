@@ -17,31 +17,60 @@
   if (!container || typeof pdfjsLib === 'undefined') return;
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
 
+  var pdfDoc = null;
+  var zoomMode = (window.innerWidth < 560) ? 'big' : 'fit';
+
   pdfjsLib.getDocument('membership-agreement.pdf').promise.then(function (pdf) {
+    pdfDoc = pdf;
+    markZoomButtons();
+    renderAll();
+  }).catch(function () {
+    container.innerHTML = '<p class="pdf-loading">The agreement could not load here. <a href="membership-agreement.pdf">Open the PDF directly.</a></p>';
+  });
+
+  function markZoomButtons() {
+    var f = document.getElementById('zoomFit'), b = document.getElementById('zoomBig');
+    if (f) f.classList.toggle('on', zoomMode === 'fit');
+    if (b) b.classList.toggle('on', zoomMode === 'big');
+  }
+
+  function renderAll() {
+    if (!pdfDoc) return;
+    var saved = {};
+    document.querySelectorAll('.pdf-field').forEach(function (inp) { saved[inp.dataset.field] = inp.value; });
     container.innerHTML = '';
+    var zf = (zoomMode === 'big') ? 1.75 : 1;
     var chain = Promise.resolve();
-    var last = Math.min(SHOW_PAGES, pdf.numPages);
+    var last = Math.min(SHOW_PAGES, pdfDoc.numPages);
     for (var p = 1; p <= last; p++) {
       (function (pageNum) {
         chain = chain.then(function () {
-          return pdf.getPage(pageNum).then(function (page) { renderPage(page, pageNum); });
+          return pdfDoc.getPage(pageNum).then(function (page) { renderPage(page, pageNum, zf); });
         });
       })(p);
     }
-    return chain;
-  }).catch(function () {
-    container.innerHTML = '<p class="pdf-loading">The agreement could not load here. <a href="membership-agreement.pdf" style="color:#fff;text-decoration:underline;">Open the PDF directly.</a></p>';
-  });
+    chain.then(function () {
+      document.querySelectorAll('.pdf-field').forEach(function (inp) {
+        if (saved[inp.dataset.field]) inp.value = saved[inp.dataset.field];
+      });
+      refreshDl();
+    });
+  }
 
-  function renderPage(page, pageNum) {
+  var zfBtn = document.getElementById('zoomFit'), zbBtn = document.getElementById('zoomBig');
+  if (zfBtn) zfBtn.addEventListener('click', function () { zoomMode = 'fit'; markZoomButtons(); renderAll(); });
+  if (zbBtn) zbBtn.addEventListener('click', function () { zoomMode = 'big'; markZoomButtons(); renderAll(); });
+
+  function renderPage(page, pageNum, zf) {
     var base = page.getViewport({ scale: 1 });
-    var avail = Math.min(scroller.clientWidth - 28, 600);
+    var avail = Math.min(scroller.clientWidth - 28, 600) * (zf || 1);
     var scale = avail / base.width;
     var cssW = Math.round(base.width * scale), cssH = Math.round(base.height * scale);
     var viewport = page.getViewport({ scale: scale * 2 });
     var holder = document.createElement('div');
     holder.className = 'pdf-page';
     holder.style.width = cssW + 'px';
+    holder.style.margin = (cssW <= scroller.clientWidth - 28) ? '0 auto 14px' : '0 0 14px';
     holder.style.height = cssH + 'px';
     var canvas = document.createElement('canvas');
     canvas.width = viewport.width;
